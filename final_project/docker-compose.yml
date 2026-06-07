@@ -1,0 +1,28 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: recsys-content-embeddings:latest
+    container_name: recsys-app
+    # tty/stdin_open удобны при ручном `docker compose run app bash`
+    tty: true
+    stdin_open: true
+    working_dir: /app
+    environment:
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      HF_HOME: "/app/data/.hf_cache"
+      # На случай, если у вас приватный датасет — пробросьте токен из .env.
+      HF_TOKEN: "${HF_TOKEN:-}"
+    volumes:
+      # raw + processed данные и кэш HuggingFace
+      - ./data:/app/data
+      # сюда сохраняются metrics.csv и графики
+      - ./results:/app/results
+      # удобно при разработке: код пробрасываем поверх образа
+      - ./src:/app/src
+      - ./configs:/app/configs
+    # По умолчанию запускается bash — все команды зовём через `docker compose run`
+    # или `docker compose exec`. См. Makefile.
+    command: bash
